@@ -1,39 +1,34 @@
-# 🔮 Gelecek Geliştirmeler & Yol Haritası (Future Improvements)
+# 🔮 Gelecek Geliştirmeler & Yol Haritası (Future Improvements & Roadmap)
 
-Bu doküman, **AutoOff Zamanlayıcı** uygulamasının gelecekteki sürümlerinde eklenmesi planlanan ve uygulamayı bir üst seviyeye taşıyacak akıllı özellikleri içerir.
-
----
-
-## 🏃‍♂️ Yakın Zamanda Planlanan Özellikler
-
-### 1. 🌐 Akıllı İndirme Takibi (Smart Download Monitoring)
-*   **Amaç:** Büyük boyutlu oyun, film veya render gibi indirme işlemlerinin bittiği anı yakalayıp bilgisayarı kapatmak.
-*   **Çalışma Mantığı:**
-    *   Kullanıcı belirli bir eşik hız (örn. `100 KB/s`) belirler.
-    *   Anlık hız dalgalanmaları veya saniyelik kesintilerin (micro-drops) uygulamayı yanıltmasını engellemek için **2 dakikalık bir doğrulama (grace period) süresi** eklenir.
-    *   Eğer indirme hızı kesintisiz 2 dakika boyunca belirlenen eşiğin altında kalırsa, indirme tamamlanmış kabul edilerek tam ekran geri sayım uyarısı tetiklenir.
-
-### 2. 💻 Render & İşlemci Takibi (CPU / GPU Monitoring)
-*   **Amaç:** 3D Render (Blender, C4D), video çıktısı (After Effects, Premiere) veya kod derleme gibi ağır sistem işlemlerinin bittiğini tespit ederek bilgisayarı kapatmak.
-*   **Çalışma Mantığı:**
-    *   Uygulama arka planda CPU ve GPU kullanımını izler.
-    *   Büyük işlerin bitiminde işlemci kullanımının aniden düşmesini algılar.
-    *   Eğer toplam işlemci kullanımı **ardışık 2 dakika boyunca %5'in altında** kalırsa, render'ın bittiğini kabul eder ve kapatma mekanizmasını çalıştırır.
-
-### 3. 📥 Sistem Tepsisi (System Tray) Entegrasyonu
-*   **Amaç:** Uygulamanın masaüstünde yer kaplamadan arka planda sessizce çalışabilmesi.
-*   **Çalışma Mantığı:**
-    *   Kullanıcı uygulamayı kapattığında pencere tamamen kapanmak yerine sağ alta, Windows sistem tepsisine (Tray) simge durumunda küçülür.
-    *   Tepsi simgesine sağ tıklandığında hızlı şablon menüsü açılır:
-        *   *30 Dakika Sonra Kapat*
-        *   *1 Saat Sonra Kapat*
-        *   *2 Saat Sonra Kapat*
-        *   *İptal Et*
+Bu doküman, **AutoOff Zamanlayıcı** uygulamasının gelişim sürecini ve gelecekte eklenmesi planlanan özellikleri takip eder.
 
 ---
 
-## 🚀 Uzak Gelecek Hedefleri (Premium Modül Vizyonu)
+## 🚀 Tamamlanan Özellikler (Implemented Features)
 
-*   **Windows Başlangıcında Otomatik Çalışma:** Kullanıcının bilgisayarı her açtığında uygulamanın otomatik olarak tepside başlaması seçeneği.
-*   **Zengin Arayüz Temaları:** Windows 11 Fluent tasarımıyla daha da uyumlu akrilik/mika (transparency) efektleri ve alternatif renk paletleri.
-*   **Özelleştirilebilir Uyarı Sistemleri:** Geri sayım başladığında çalacak alarm müziğinin kullanıcı tarafından seçilebilmesi ve ses düzeyinin ayarlanabilmesi.
+*   [x] **🕒 Gelişmiş Geri Sayım Zamanlayıcısı:** Slider ve Giriş Kutusu ile entegre, hassas zaman ayarı.
+*   [x] **🌐 Akıllı İndirme Takibi (Smart Download Monitoring):** İnternet hızı belirlenen eşiğin altına düştüğünde sistemi kapatma.
+*   [x] **💻 Render & İşlemci Takibi (CPU Monitoring):** CPU yükü %5'in (veya belirlenen sınırın) altına düştüğünde kapatma.
+*   [x] **⏱️ Özelleştirilebilir Doğrulama Süresi (Configurable Grace Period):** İndirme bittiğinde oyun istemcilerinin diske yazması veya render sonrası işlemler için bekleme süresinin (1-30 dakika) kullanıcı tarafından ayarlanabilmesi.
+*   [x] **📥 Sistem Tepsisi (System Tray) Entegrasyonu:** Uygulamanın sağ altta arka planda gizlenerek çalışması ve Windows bildirimleri göndermesi.
+*   [x] **🌎 Çoklu Dil Desteği (TR / EN):** Arayüz üzerinden tek tıkla dil değiştirme (Türkçe ve İngilizce) ve sistem tepsisi ile uyarı ekranlarının otomatik çevrilmesi.
+
+---
+
+## 🏃‍♂️ Yakın Zamanda Planlanan Özellikler (Planned Features)
+
+### 1. ⚙️ Windows Başlangıcında Otomatik Çalışma (Auto Run on Startup)
+*   **Amaç:** Bilgisayar her açıldığında uygulamanın sistem tepsisinde (Tray) otomatik olarak hazır başlaması.
+*   **Çalışma Mantığı:** Arayüze "Başlangıçta Çalıştır" seçeneği eklenecek ve Windows Kayıt Defteri (Registry `Run` key) üzerinden tetiklenecek.
+
+### 2. 🎵 Özelleştirilebilir Uyarı Sesleri (Custom Alert Sounds)
+*   **Amaç:** Geri sayım başladığında çalan alarm sesinin kullanıcı tarafından değiştirilebilmesi.
+*   **Çalışma Mantığı:** Ayarlar sekmesine bir ses dosyası seçici eklenerek kullanıcıya `.wav` veya `.mp3` formatında alarm seçme imkanı tanınacak.
+
+### 3. 🎨 Akrilik Arayüz Temaları (Fluent Acrylic / Mica Effects)
+*   **Amaç:** Windows 11 Fluent Tasarım sistemindeki yarı saydam (acrylic) arka plan efektlerini arayüze entegre etmek.
+
+---
+
+## 📄 Lisans
+Bu proje [MIT Lisansı](LICENSE) altında lisanslanmıştır.
