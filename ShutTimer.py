@@ -185,10 +185,10 @@ class ModernShutTimerApp(ctk.CTk):
         self.tabview = ctk.CTkTabview(self.main_frame, height=250)
         self.tabview.pack(fill="both", expand=True, pady=(0, 10))
 
-        # Add tabs (Bilingual names so it matches both)
+        # Add tabs
         self.tab_timer = self.tabview.add("🕒 Süre / Timer")
-        self.tab_network = self.tabview.add("🌐 Hız / Network")
-        self.tab_cpu = self.tabview.add("💻 Yük / CPU")
+        self.tab_network = self.tabview.add("🌐 İndirme / Network")
+        self.tab_cpu = self.tabview.add("💻 Render / CPU")
 
         # --- 🕒 Süre Tab ---
         self.time_lbl = ctk.CTkLabel(
@@ -447,6 +447,35 @@ class ModernShutTimerApp(ctk.CTk):
         self.net_grace_lbl.configure(text=self.get_text("net_grace_lbl"))
         self.cpu_lbl.configure(text=self.get_text("cpu_lbl"))
         self.cpu_grace_lbl.configure(text=self.get_text("cpu_grace_lbl"))
+
+        # Translate tab headers
+        tr_tabs = ["🕒 Süre / Timer", "🌐 İndirme / Network", "💻 Render / CPU"]
+        en_tabs = ["🕒 Timer", "🌐 Network", "💻 CPU"]
+        
+        current_tab = self.tabview.get()
+        
+        if lang == "TR":
+            old_names = en_tabs
+            new_names = tr_tabs
+        else:
+            old_names = tr_tabs
+            new_names = en_tabs
+            
+        new_dict = {}
+        for old, new in zip(old_names, new_names):
+            if old in self.tabview._tab_dict:
+                new_dict[new] = self.tabview._tab_dict[old]
+            elif new in self.tabview._tab_dict:
+                new_dict[new] = self.tabview._tab_dict[new]
+                
+        self.tabview._tab_dict = new_dict
+        self.tabview._segmented_button.configure(values=new_names)
+        
+        if current_tab in old_names:
+            idx = old_names.index(current_tab)
+            self.tabview.set(new_names[idx])
+        elif current_tab in new_names:
+            self.tabview.set(current_tab)
         
         # Update Idle Labels immediately
         self.update_idle_stats_display()
