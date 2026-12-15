@@ -11,6 +11,7 @@ Bu doküman, **AutoOff Zamanlayıcı** uygulamasının gelişim sürecini ve gel
 *   [x] **💻 Render & İşlemci Takibi (CPU Monitoring):** CPU yükü %5'in (veya belirlenen sınırın) altına düştüğünde kapatma.
 *   [x] **⏱️ Özelleştirilebilir Doğrulama Süresi (Configurable Grace Period):** İndirme bittiğinde oyun istemcilerinin diske yazması veya render sonrası işlemler için bekleme süresinin (1-30 dakika) kullanıcı tarafından ayarlanabilmesi.
 *   [x] **📥 Sistem Tepsisi (System Tray) Entegrasyonu:** Uygulamanın sağ altta arka planda gizlenerek çalışması ve Windows bildirimleri göndermesi.
+*   [x] **📦 Bağımlılık Yönetimi:** Kurulum için `requirements.txt` dosyası eklendi.
 *   [x] **🌎 Çoklu Dil Desteği (TR / EN):** Arayüz üzerinden tek tıkla dil değiştirme (Türkçe ve İngilizce) ve sistem tepsisi ile uyarı ekranlarının otomatik çevrilmesi.
 
 ---
@@ -22,8 +23,6 @@ Bu doküman, **AutoOff Zamanlayıcı** uygulamasının gelişim sürecini ve gel
     *   *Amaç:* Dil seçimi, en son kullanılan süre ve eşik değerlerinin `config.json` dosyasında saklanması ve uygulama açılışında geri yüklenmesi.
 *   **📋 İşlem Günlüğü ve Loglama (Action Logging):**
     *   *Amaç:* Zamanlayıcı başlatma, iptal edilme veya kapatma tetiklemelerinin tarih ve saat bilgisiyle `autooff.log` dosyasına kaydedilmesi.
-*   **📦 Bağımlılık Yönetimi:**
-    *   *Amaç:* Geliştiriciler için kurulumu kolaylaştırmak amacıyla `requirements.txt` dosyasının eklenmesi.
 
 ### 🎨 Arayüz ve Kullanılabilirlik / UI & Usability
 *   **🎨 Tema Seçimi (Light / Dark Appearance):**
