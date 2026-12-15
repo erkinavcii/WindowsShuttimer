@@ -96,6 +96,9 @@ def parse_number(text):
         return None
     return value
 
+# Shortest window used to compute download speed; smaller ones give bogus spikes
+MIN_SPEED_SAMPLE_SECONDS = 0.5
+
 # Tab titles per language; the position in each list is the mode it stands for
 TAB_NAMES = {
     "TR": ["🕒 Süre / Timer", "🌐 İndirme / Network", "💻 Render / CPU"],
@@ -591,13 +594,18 @@ class ModernShutTimerApp(ctk.CTk):
             current_bytes = psutil.net_io_counters().bytes_recv
             current_time = time.time()
             time_diff = current_time - self.last_net_time
-            if time_diff <= 0: time_diff = 1.0
             bytes_diff = current_bytes - self.last_net_bytes
-            speed_kbps = (bytes_diff / time_diff) / 1024
-            
-            self.last_net_bytes = current_bytes
-            self.last_net_time = current_time
-            self.current_download_speed = speed_kbps
+
+            if bytes_diff < 0:
+                # Counter was reset (adapter reconnect etc.): start a new baseline
+                self.last_net_bytes = current_bytes
+                self.last_net_time = current_time
+            elif time_diff >= MIN_SPEED_SAMPLE_SECONDS:
+                # Too short a window (e.g. the first call right after startup)
+                # inflates the speed, so keep accumulating until it is long enough
+                self.current_download_speed = (bytes_diff / time_diff) / 1024
+                self.last_net_bytes = current_bytes
+                self.last_net_time = current_time
         except Exception:
             pass
 
