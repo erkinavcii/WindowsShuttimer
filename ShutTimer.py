@@ -86,6 +86,13 @@ LANGUAGES = {
     }
 }
 
+# Tab titles per language; the position in each list is the mode it stands for
+TAB_NAMES = {
+    "TR": ["🕒 Süre / Timer", "🌐 İndirme / Network", "💻 Render / CPU"],
+    "EN": ["🕒 Timer", "🌐 Network", "💻 CPU"],
+}
+MODES = ["🕒 Süre", "🌐 İndirme", "💻 Render"]
+
 class ModernShutTimerApp(ctk.CTk):
     def __init__(self):
         super().__init__()
@@ -186,9 +193,9 @@ class ModernShutTimerApp(ctk.CTk):
         self.tabview.pack(fill="both", expand=True, pady=(0, 10))
 
         # Add tabs
-        self.tab_timer = self.tabview.add("🕒 Süre / Timer")
-        self.tab_network = self.tabview.add("🌐 İndirme / Network")
-        self.tab_cpu = self.tabview.add("💻 Render / CPU")
+        self.tab_timer = self.tabview.add(TAB_NAMES["TR"][0])
+        self.tab_network = self.tabview.add(TAB_NAMES["TR"][1])
+        self.tab_cpu = self.tabview.add(TAB_NAMES["TR"][2])
 
         # --- 🕒 Süre Tab ---
         self.time_lbl = ctk.CTkLabel(
@@ -449,8 +456,8 @@ class ModernShutTimerApp(ctk.CTk):
         self.cpu_grace_lbl.configure(text=self.get_text("cpu_grace_lbl"))
 
         # Translate tab headers
-        tr_tabs = ["🕒 Süre / Timer", "🌐 İndirme / Network", "💻 Render / CPU"]
-        en_tabs = ["🕒 Timer", "🌐 Network", "💻 CPU"]
+        tr_tabs = TAB_NAMES["TR"]
+        en_tabs = TAB_NAMES["EN"]
         
         current_tab = self.tabview.get()
         
@@ -657,14 +664,17 @@ class ModernShutTimerApp(ctk.CTk):
         else:
             self.start_timer()
 
-    def start_timer(self):
+    def get_active_mode(self):
+        # Match the selected tab by its position, not by words in its title,
+        # so renaming or translating a tab can't break mode detection.
         active_tab = self.tabview.get()
-        if "Süre" in active_tab or "Timer" in active_tab:
-            self.active_mode = "🕒 Süre"
-        elif "Hız" in active_tab or "Network" in active_tab:
-            self.active_mode = "🌐 İndirme"
-        else:
-            self.active_mode = "💻 Render"
+        for names in TAB_NAMES.values():
+            if active_tab in names:
+                return MODES[names.index(active_tab)]
+        return MODES[0]
+
+    def start_timer(self):
+        self.active_mode = self.get_active_mode()
 
         if self.active_mode == "🕒 Süre":
             try:
