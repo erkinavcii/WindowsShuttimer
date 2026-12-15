@@ -117,6 +117,7 @@ class ModernShutTimerApp(ctk.CTk):
         self.action_var = ctk.StringVar(value="Kapat")
         self.overlay = None
         self.overlay_label = None
+        self.timer_job = None
         self.active_mode = "🕒 Süre"
         self.lang_var = ctk.StringVar(value="TR")
 
@@ -762,10 +763,25 @@ class ModernShutTimerApp(ctk.CTk):
         self.countdown_lbl.configure(text_color="#2E7D32")
         
         # Start UI update loop
+        self.stop_tick()
         self.update_timer()
+
+    def schedule_tick(self):
+        self.timer_job = self.after(1000, self.update_timer)
+
+    def stop_tick(self):
+        # Cancel the pending tick so a quick cancel + restart can't leave
+        # two countdown loops running at once
+        if self.timer_job is not None:
+            try:
+                self.after_cancel(self.timer_job)
+            except Exception:
+                pass
+            self.timer_job = None
 
     def cancel_timer(self):
         self.timer_running = False
+        self.stop_tick()
         
         # Reset inputs
         self.time_entry.configure(state="normal")
@@ -808,6 +824,7 @@ class ModernShutTimerApp(ctk.CTk):
                 pass
 
     def update_timer(self):
+        self.timer_job = None
         if not self.timer_running:
             return
 
@@ -840,7 +857,7 @@ class ModernShutTimerApp(ctk.CTk):
                             pass
                             
                 self.remaining_seconds -= 1
-                self.after(1000, self.update_timer)
+                self.schedule_tick()
             else:
                 self.execute_action()
 
@@ -869,7 +886,7 @@ class ModernShutTimerApp(ctk.CTk):
                 self.active_mode = "🕒 Süre"
                 self.remaining_seconds = 60
                 self.total_seconds = 60
-            self.after(1000, self.update_timer)
+            self.schedule_tick()
 
         elif self.active_mode == "💻 Render":
             cpu = getattr(self, 'current_cpu_usage', 0.0)
@@ -896,7 +913,7 @@ class ModernShutTimerApp(ctk.CTk):
                 self.active_mode = "🕒 Süre"
                 self.remaining_seconds = 60
                 self.total_seconds = 60
-            self.after(1000, self.update_timer)
+            self.schedule_tick()
 
     def overlay_is_open(self):
         if self.overlay is None:
