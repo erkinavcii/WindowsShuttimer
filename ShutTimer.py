@@ -113,6 +113,7 @@ class ModernShutTimerApp(ctk.CTk):
         self.total_seconds = 0
         self.action_var = ctk.StringVar(value="Kapat")
         self.overlay = None
+        self.overlay_label = None
         self.active_mode = "🕒 Süre"
         self.lang_var = ctk.StringVar(value="TR")
 
@@ -784,9 +785,19 @@ class ModernShutTimerApp(ctk.CTk):
         self.progress_bar.set(0)
         self.title(self.get_text("title"))
         
-        if self.overlay:
-            self.overlay.destroy()
-            self.overlay = None
+        self.close_overlay()
+
+    def close_overlay(self):
+        overlay = self.overlay
+        # Drop references first so no later tick touches a destroyed widget
+        self.overlay = None
+        self.overlay_label = None
+        if overlay is not None:
+            try:
+                if overlay.winfo_exists():
+                    overlay.destroy()
+            except Exception:
+                pass
 
     def update_timer(self):
         if not self.timer_running:
@@ -808,8 +819,11 @@ class ModernShutTimerApp(ctk.CTk):
                     if not self.overlay_is_open():
                         self.show_overlay()
                     
-                    if self.overlay and hasattr(self, 'overlay_label'):
-                        self.overlay_label.configure(text=str(self.remaining_seconds))
+                    if self.overlay_is_open() and self.overlay_label is not None:
+                        try:
+                            self.overlay_label.configure(text=str(self.remaining_seconds))
+                        except Exception:
+                            pass
                         
                     if self.remaining_seconds <= 10 or self.remaining_seconds % 10 == 0:
                         try:
