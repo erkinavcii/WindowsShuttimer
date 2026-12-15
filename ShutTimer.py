@@ -86,6 +86,16 @@ LANGUAGES = {
     }
 }
 
+def parse_number(text):
+    """Parse a user-typed number; accepts both '100.5' and '100,5'. Returns None if invalid."""
+    try:
+        value = float(str(text).strip().replace(",", "."))
+    except ValueError:
+        return None
+    if value != value or value in (float("inf"), float("-inf")):
+        return None
+    return value
+
 # Tab titles per language; the position in each list is the mode it stands for
 TAB_NAMES = {
     "TR": ["🕒 Süre / Timer", "🌐 İndirme / Network", "💻 Render / CPU"],
@@ -112,6 +122,8 @@ class ModernShutTimerApp(ctk.CTk):
         self.current_download_speed = 0.0
         self.grace_seconds = 120
         self.total_grace_seconds = 120
+        self.net_threshold = 100.0
+        self.cpu_threshold = 5.0
 
         # CPU Monitoring variables
         self.current_cpu_usage = 0.0
@@ -531,11 +543,9 @@ class ModernShutTimerApp(ctk.CTk):
         self.net_entry.insert(0, str(int(value)))
 
     def net_entry_changed(self, *args):
-        val = self.net_threshold_var.get()
-        if val.isdigit():
-            speed = int(val)
-            if 10 <= speed <= 2048:
-                self.net_slider.set(speed)
+        speed = parse_number(self.net_threshold_var.get())
+        if speed is not None and 10 <= speed <= 2048:
+            self.net_slider.set(speed)
 
     def net_grace_slider_changed(self, value):
         self.net_grace_entry.delete(0, "end")
@@ -553,11 +563,9 @@ class ModernShutTimerApp(ctk.CTk):
         self.cpu_entry.insert(0, str(int(value)))
 
     def cpu_entry_changed(self, *args):
-        val = self.cpu_threshold_var.get()
-        if val.isdigit():
-            cpu = int(val)
-            if 2 <= cpu <= 100:
-                self.cpu_slider.set(cpu)
+        cpu = parse_number(self.cpu_threshold_var.get())
+        if cpu is not None and 2 <= cpu <= 100:
+            self.cpu_slider.set(cpu)
 
     def cpu_grace_slider_changed(self, value):
         self.cpu_grace_entry.delete(0, "end")
@@ -689,9 +697,8 @@ class ModernShutTimerApp(ctk.CTk):
                 return
         elif self.active_mode == "🌐 İndirme":
             try:
-                val = self.net_entry.get()
-                threshold = float(val)
-                if threshold <= 0: raise ValueError
+                threshold = parse_number(self.net_entry.get())
+                if threshold is None or threshold <= 0: raise ValueError
                 
                 grace_val = self.net_grace_entry.get()
                 if not grace_val.isdigit(): raise ValueError
@@ -700,14 +707,14 @@ class ModernShutTimerApp(ctk.CTk):
                 
                 self.grace_seconds = grace_mins * 60
                 self.total_grace_seconds = self.grace_seconds
+                self.net_threshold = threshold
             except ValueError:
                 messagebox.showerror("Hata / Error", self.get_text("err_invalid_net"))
                 return
         elif self.active_mode == "💻 Render":
             try:
-                val = self.cpu_entry.get()
-                threshold = float(val)
-                if threshold <= 0 or threshold > 100: raise ValueError
+                threshold = parse_number(self.cpu_entry.get())
+                if threshold is None or threshold <= 0 or threshold > 100: raise ValueError
                 
                 grace_val = self.cpu_grace_entry.get()
                 if not grace_val.isdigit(): raise ValueError
@@ -716,6 +723,7 @@ class ModernShutTimerApp(ctk.CTk):
                 
                 self.grace_seconds = grace_mins * 60
                 self.total_grace_seconds = self.grace_seconds
+                self.cpu_threshold = threshold
             except ValueError:
                 messagebox.showerror("Hata / Error", self.get_text("err_invalid_cpu"))
                 return
@@ -816,7 +824,7 @@ class ModernShutTimerApp(ctk.CTk):
 
         elif self.active_mode == "🌐 İndirme":
             speed = getattr(self, 'current_download_speed', 0.0)
-            threshold = float(self.net_threshold_var.get())
+            threshold = self.net_threshold
             
             if speed < threshold:
                 self.grace_seconds -= 1
@@ -843,7 +851,7 @@ class ModernShutTimerApp(ctk.CTk):
 
         elif self.active_mode == "💻 Render":
             cpu = getattr(self, 'current_cpu_usage', 0.0)
-            threshold = float(self.cpu_threshold_var.get())
+            threshold = self.cpu_threshold
             
             if cpu < threshold:
                 self.grace_seconds -= 1
