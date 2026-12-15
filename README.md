@@ -51,7 +51,7 @@ Unlike generic timers, instead of shutting down directly, AutoOff displays an **
 ### Geliştirici Kurulumu / Developer Setup
 ```bash
 # Bağımlılıkları yükleyin / Install dependencies
-python -m pip install customtkinter psutil pystray pillow
+python -m pip install -r requirements.txt
 
 # Uygulamayı çalıştırın / Run the application
 python ShutTimer.py

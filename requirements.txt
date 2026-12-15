@@ -1,0 +1,7 @@
+# Runtime dependencies for ShutTimer.py (Windows; winsound ships with Python)
+# Tested with customtkinter 5.2.2 and 6.0.0. The app uses CTkTabview internals,
+# so the upper bound stops an untested major release from installing.
+customtkinter>=5.2.2,<7
+psutil>=5.9
+pystray>=0.19.5
+Pillow>=10.0
