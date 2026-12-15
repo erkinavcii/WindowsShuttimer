@@ -787,7 +787,7 @@ class ModernShutTimerApp(ctk.CTk):
                 self.progress_bar.set(progress)
                 
                 if self.remaining_seconds <= 60:
-                    if not self.overlay:
+                    if not self.overlay_is_open():
                         self.show_overlay()
                     
                     if self.overlay and hasattr(self, 'overlay_label'):
@@ -824,13 +824,12 @@ class ModernShutTimerApp(ctk.CTk):
                 self.title(self.get_text("status_downloading"))
                 
             if self.grace_seconds <= 0:
+                # Hand over to the 60 s countdown; the timer branch opens the
+                # overlay itself, so it is created in exactly one place.
                 self.active_mode = "🕒 Süre"
                 self.remaining_seconds = 60
                 self.total_seconds = 60
-                self.show_overlay()
-                self.after(1000, self.update_timer)
-            else:
-                self.after(1000, self.update_timer)
+            self.after(1000, self.update_timer)
 
         elif self.active_mode == "💻 Render":
             cpu = getattr(self, 'current_cpu_usage', 0.0)
@@ -852,15 +851,25 @@ class ModernShutTimerApp(ctk.CTk):
                 self.title(self.get_text("status_rendering"))
                 
             if self.grace_seconds <= 0:
+                # Hand over to the 60 s countdown; the timer branch opens the
+                # overlay itself, so it is created in exactly one place.
                 self.active_mode = "🕒 Süre"
                 self.remaining_seconds = 60
                 self.total_seconds = 60
-                self.show_overlay()
-                self.after(1000, self.update_timer)
-            else:
-                self.after(1000, self.update_timer)
+            self.after(1000, self.update_timer)
+
+    def overlay_is_open(self):
+        if self.overlay is None:
+            return False
+        try:
+            return bool(self.overlay.winfo_exists())
+        except Exception:
+            return False
 
     def show_overlay(self):
+        # Never stack a second fullscreen overlay on top of an open one
+        if self.overlay_is_open():
+            return
         self.deiconify()
         
         self.overlay = ctk.CTkToplevel(self)
